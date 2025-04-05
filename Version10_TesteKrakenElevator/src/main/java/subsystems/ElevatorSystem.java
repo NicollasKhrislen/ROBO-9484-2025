@@ -27,10 +27,13 @@ import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.controller.SimpleMotorFeedforward;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 
+import com.ctre.phoenix6.controls.MotionMagicExpoVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
 
 public class ElevatorSystem extends SubsystemBase {
   private TalonFX elevatorLeftMotor = new TalonFX(3);
+
+  MotionMagicExpoVoltage motionRequest;
   // private TalonFX elevatorRightMotor = new TalonFX(Constants.ElevatorConstants.elevatorRightMotorID);
 
   // public SparkMax elevatorLeftMotor = new SparkMax(Constants.ElevatorConstants.elevatorLeftMotorID, MotorType.kBrushless);
@@ -53,11 +56,13 @@ public class ElevatorSystem extends SubsystemBase {
 
   public ElevatorSystem() {
 
-    elevatorLeftMotor.getConfigurator().apply(Constants.ELEVATOR_CONFIG_LEFT);
+    elevatorLeftMotor.getConfigurator().apply(Constants.ELEVATOR_CONFIG);
     // elevatorRightMotor.getConfigurator().apply(Constants.ELEVATOR_CONFIG_RIGHT);
 
     pidController = new PIDController(Constants.ElevatorConstants.kP, Constants.ElevatorConstants.kI, Constants.ElevatorConstants.kD);
     pidController.setTolerance(Constants.ElevatorConstants.PID_TOLERANCE);
+
+    motionRequest = new MotionMagicExpoVoltage(0);
 
     pidController.reset();
     zeroElevator();
@@ -67,22 +72,23 @@ public class ElevatorSystem extends SubsystemBase {
 
   @Override
   public void periodic() {
-        double currentPosition = getElevatorEncoderPosition();
-        double currentVelocity = getTargetVelocity();
+        // double currentPosition = getElevatorEncoderPosition();
+        // double currentVelocity = getTargetVelocity();
 
-        // Cálculo do Feedforward para compensar gravidade
-        double feedforwardOutput = feedforward.calculate(currentVelocity);
+        // // Cálculo do Feedforward para compensar gravidade
+        // double feedforwardOutput = feedforward.calculate(currentVelocity);
 
-        // Cálculo do PID para atingir a posição alvo
-        double pidOutput = pidController.calculate(currentPosition, stateElevator.position);
+        // // Cálculo do PID para atingir a posição alvo
+        // double pidOutput = pidController.calculate(currentPosition, stateElevator.position);
 
-        // Define a voltagem do motor combinando Feedforward + PID
-        double totalOutput = feedforwardOutput + pidOutput;
+        // // Define a voltagem do motor combinando Feedforward + PID
+        // double totalOutput = feedforwardOutput + pidOutput;
 
         //kV = 1,625
 
         if(!modeElevator.mode){
-          elevatorLeftMotor.setVoltage(totalOutput);
+          elevatorLeftMotor.setControl(motionRequest.withPosition(stateElevator.position));
+          // elevatorLeftMotor.setVoltage(totalOutput);
         }  
 
 
@@ -96,9 +102,9 @@ public class ElevatorSystem extends SubsystemBase {
         // Enviar dados para o SmartDashboard para monitoramento
         SmartDashboard.putNumber("EncoderElevator", getElevatorEncoderPosition());
         SmartDashboard.putNumber("Posição Alvo", stateElevator.position);
-        SmartDashboard.putNumber("Feedforward", feedforwardOutput);
-        SmartDashboard.putNumber("PID Output", pidOutput);
-        SmartDashboard.putNumber("Saída Final", totalOutput);
+        // SmartDashboard.putNumber("Feedforward", feedforwardOutput);
+        // SmartDashboard.putNumber("PID Output", pidOutput);
+        // SmartDashboard.putNumber("Saída Final", totalOutput);
 
         System.out.println(elevatorLeftMotor.getSupplyCurrent());
        
@@ -114,11 +120,11 @@ public class ElevatorSystem extends SubsystemBase {
   public void moveElevatorManual(double speed){
     SmartDashboard.putNumber("Speed", speed);
     if(modeElevator.mode && getElevatorEncoderPosition() <= 5 && speed <= 0){
-      elevatorLeftMotor.setVoltage(-speed * Constants.ElevatorConstants.ELEVATOR_MANUAL_SPEED);
+      elevatorLeftMotor.set(-speed * Constants.ElevatorConstants.ELEVATOR_MANUAL_SPEED);
     } else if(modeElevator.mode && getElevatorEncoderPosition() >= 195 && speed > 0){
-      elevatorLeftMotor.setVoltage(-speed * Constants.ElevatorConstants.ELEVATOR_MANUAL_SPEED);
+      elevatorLeftMotor.set(-speed * Constants.ElevatorConstants.ELEVATOR_MANUAL_SPEED);
     } else if(modeElevator.mode && getElevatorEncoderPosition() > 5 && getElevatorEncoderPosition() < 195){
-      elevatorLeftMotor.setVoltage(-speed * Constants.ElevatorConstants.ELEVATOR_MANUAL_SPEED);
+      elevatorLeftMotor.set(-speed * Constants.ElevatorConstants.ELEVATOR_MANUAL_SPEED);
     } else if(modeElevator.mode){
       stopElevator();
     }

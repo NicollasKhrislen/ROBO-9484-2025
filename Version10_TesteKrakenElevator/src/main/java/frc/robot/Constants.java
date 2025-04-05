@@ -5,8 +5,10 @@
 package frc.robot;
 
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.signals.GravityTypeValue;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
+import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
 
 import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.controller.SimpleMotorFeedforward;
@@ -183,7 +185,7 @@ public final class Constants {
       public static int elevatorLeftMotorID = 10;
       public static int elevatorRightMotorID = 9;
   
-      public static final double PID_TOLERANCE = 0.01;
+      public static final double PID_TOLERANCE = 0.001;
       public static final double kP = 1.5;
       public static final double kI = 0;
       public static final double kD = 0;
@@ -194,20 +196,40 @@ public final class Constants {
       public static final double kA = 0;
   
       public static final double ELEVATOR_SPEED = 1.8;
-      public static final double ELEVATOR_MANUAL_SPEED = 0.25;
+      public static final double ELEVATOR_MANUAL_SPEED = 0.15;
     }
 
-    public static TalonFXConfiguration ELEVATOR_CONFIG_LEFT = new TalonFXConfiguration();
+    public static TalonFXConfiguration ELEVATOR_CONFIG = new TalonFXConfiguration();
     static {
 
-      ELEVATOR_CONFIG_LEFT.MotorOutput.NeutralMode = NeutralModeValue.Brake;
-      ELEVATOR_CONFIG_LEFT.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
+      ELEVATOR_CONFIG.MotorOutput.NeutralMode = NeutralModeValue.Brake;
+      ELEVATOR_CONFIG.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
 
-      ELEVATOR_CONFIG_LEFT.CurrentLimits.SupplyCurrentLimitEnable = true;
-      ELEVATOR_CONFIG_LEFT.CurrentLimits.SupplyCurrentLowerLimit = 30;
-      ELEVATOR_CONFIG_LEFT.CurrentLimits.SupplyCurrentLimit = 60;
-      ELEVATOR_CONFIG_LEFT.CurrentLimits.SupplyCurrentLowerTime = 1;
+      ELEVATOR_CONFIG.Slot0.GravityType = GravityTypeValue.Elevator_Static;
 
+      ELEVATOR_CONFIG.Slot0.kG = 0; // Volts to overcome gravity
+      ELEVATOR_CONFIG.Slot0.kS = 0; // Volts to overcome static friction
+      ELEVATOR_CONFIG.Slot0.kV = 0.019; // Volts for a velocity target of 1 rps
+      ELEVATOR_CONFIG.Slot0.kA = 0; // Volts for an acceleration of 1 rps/
+      ELEVATOR_CONFIG.Slot0.kP = 0.8;
+      ELEVATOR_CONFIG.Slot0.kI = 0;
+      ELEVATOR_CONFIG.Slot0.kD = 0;
+      ELEVATOR_CONFIG.Slot0.StaticFeedforwardSign = StaticFeedforwardSignValue.UseClosedLoopSign;
+
+      ELEVATOR_CONFIG.SoftwareLimitSwitch.ForwardSoftLimitEnable = true;
+      ELEVATOR_CONFIG.SoftwareLimitSwitch.ForwardSoftLimitThreshold = ElevatorState.L4.position;
+      ELEVATOR_CONFIG.SoftwareLimitSwitch.ReverseSoftLimitEnable = true;
+      ELEVATOR_CONFIG.SoftwareLimitSwitch.ReverseSoftLimitThreshold = ElevatorState.CORAL.position;
+
+      ELEVATOR_CONFIG.MotionMagic.MotionMagicCruiseVelocity = 0;
+      ELEVATOR_CONFIG.MotionMagic.MotionMagicAcceleration = 0;
+      ELEVATOR_CONFIG.MotionMagic.MotionMagicExpo_kV = 0.04;
+      ELEVATOR_CONFIG.MotionMagic.MotionMagicExpo_kA = 0.03;
+
+      ELEVATOR_CONFIG.CurrentLimits.SupplyCurrentLimitEnable = true;
+      ELEVATOR_CONFIG.CurrentLimits.SupplyCurrentLowerLimit = 30;
+      ELEVATOR_CONFIG.CurrentLimits.SupplyCurrentLimit = 60;
+      ELEVATOR_CONFIG.CurrentLimits.SupplyCurrentLowerTime = 1;
     }
 
     public static TalonFXConfiguration ELEVATOR_CONFIG_RIGHT = new TalonFXConfiguration();
@@ -256,7 +278,7 @@ public final class Constants {
     //States+
   
     public static enum ElevatorState {
-      CORAL(2.5), L1(37), L2(63), L3(111), L4(189);
+      CORAL(5), L1(37), L2(63), L3(111), L4(90);
       public final double position; 
       
       private ElevatorState(double position){
