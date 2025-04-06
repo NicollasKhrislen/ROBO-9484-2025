@@ -32,7 +32,7 @@ public class SwerveLadoFrente extends Command {
   //Comando que roda quando é chamado.
   @Override
   public void initialize() {
-    SwerveDriveTest.angleModules(swerveDrive, Constants.SwerveConfigs.graus90);
+    SwerveDriveTest.angleModules(swerveDrive, Constants.SwerveConfigs.graus180);
     Timer.delay(0.09);
     ligado = false;
   }

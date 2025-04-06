@@ -27,6 +27,7 @@ import frc.robot.commands.Subsystem.ShootD;
 import frc.robot.commands.Subsystem.moveElevatorCommand;
 import frc.robot.commands.swervedrive.drivebase.SwerveLadoDireita;
 import frc.robot.commands.swervedrive.drivebase.SwerveLadoEsquerda;
+import frc.robot.commands.swervedrive.drivebase.SwerveLadoFrente;
 import frc.robot.commands.swervedrive.drivebase.Teleop;
 import frc.robot.subsystems.AlgaeSystem;
 import frc.robot.subsystems.ClimberSystem;
@@ -196,10 +197,10 @@ public class RobotContainer {
   private void configureBindings() {
     
 
-    // //controleXbox.y().whileTrue(new SwerveAutoAlinhamentoCompleto(swerve, controleXbox));
-    // controleXbox.x().whileTrue(new SwerveLadoDireita(controleXbox, swerve));    
-    // controleXbox.b().whileTrue(new SwerveLadoEsquerda(controleXbox, swerve));
-    // //controleXbox.a().whileTrue(new SwerveAutoAlinhamentoCompleto(swerve, controleXbox));
+     controleXbox.y().whileTrue(new SwerveLadoFrente(controleXbox, swerve));
+     controleXbox.x().whileTrue(new SwerveLadoDireita(controleXbox, swerve));    
+     controleXbox.b().whileTrue(new SwerveLadoEsquerda(controleXbox, swerve));
+    //controleXbox.a().whileTrue(new SwerveAutoAlinhamentoCompleto(swerve, controleXbox));
 
     controleXbox.leftBumper().onTrue(new InstantCommand(() -> turbo = turboStates.marchaBaixa));
     controleXbox.rightBumper().onTrue(new InstantCommand(() -> turbo = turboStates.marchaAlta));
