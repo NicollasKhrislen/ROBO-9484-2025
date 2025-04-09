@@ -246,7 +246,7 @@ public class RobotContainer {
     buttonJoy.button(7).onTrue(new SetActions().ClimbPosition());
     ButtonBoxPP();
 
-    controleXbox.y().onTrue(new InstantCommand(() -> {
+    controleXbox.a().onTrue(new InstantCommand(() -> {
         LimelightHelpers.SetFiducialIDFiltersOverride("limelight", Tags.allTags);
         LimelightHelpers.SetFiducialIDFiltersOverride("limelight-direita", Tags.allTags);
     }));
