@@ -11,6 +11,7 @@ import frc.robot.Constants.Controle;
 import frc.robot.Constants.ElevatorState;
 import frc.robot.Constants.ModeElevator;
 import frc.robot.Constants.PivoState;
+import frc.robot.commands.CancelElevator;
 import frc.robot.commands.moveElevatorCommand;
 import frc.robot.commands.moveElevatorCommandManual;
 import frc.robot.commands.Manipulator.SetMechanismState;
@@ -21,13 +22,17 @@ public class RobotContainer {
 
   CommandXboxController joymanual = new CommandXboxController(Controle.joyManual);
   
+  
   public RobotContainer() {
 
     configureBindings();
     defaultcommands();
+    
   }
 
   private void configureBindings() {
+    joymanual.axisMagnitudeGreaterThan(1,0.1).whileTrue(new moveElevatorCommandManual(joymanual, elevatorSystem)).onFalse(new CancelElevator(elevatorSystem));
+
     joymanual.button(5).onTrue(new SetMechanismState(ElevatorState.CORAL).andThen(new SetMechanismState(ModeElevator.AUTOMATIC).andThen(new moveElevatorCommand(elevatorSystem))));
     joymanual.button(1).onTrue(new SetMechanismState(ElevatorState.L1).andThen(new SetMechanismState(ModeElevator.AUTOMATIC).andThen(new moveElevatorCommand(elevatorSystem))));
     joymanual.button(2).onTrue(new SetMechanismState(ElevatorState.L2).andThen(new SetMechanismState(ModeElevator.AUTOMATIC).andThen(new moveElevatorCommand(elevatorSystem))));
@@ -40,6 +45,6 @@ public class RobotContainer {
   }
 
   private void defaultcommands(){
-    elevatorSystem.setDefaultCommand(new moveElevatorCommandManual(joymanual, elevatorSystem));
+    // elevatorSystem.setDefaultCommand(new moveElevatorCommandManual(joymanual, elevatorSystem));
   }
 }

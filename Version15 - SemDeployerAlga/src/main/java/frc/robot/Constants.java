@@ -182,8 +182,8 @@ public final class Constants {
       public static final int[] Alltags = {1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22};
     }
     public static class ElevatorConstants {
-      public static int elevatorLeftMotorID = 9;
-      public static int elevatorRightMotorID = 10;
+      public static int elevatorLeftMotorID = 10;
+      public static int elevatorRightMotorID = 50;
   
       // public static final double PID_TOLERANCE = 0.001;
       // public static final double kP = 1.5;
@@ -213,7 +213,7 @@ public final class Constants {
       public static int pivoMotorID = 11;
   
       public static final double PID_TOLERANCE = 0.1;
-      public static final double kP = 0.35;
+      public static final double kP = 0.4;
       public static final double kI = 0;
       public static final double kD = 0;
   
@@ -236,12 +236,12 @@ public final class Constants {
     static {
 
       ELEVATOR_CONFIG.MotorOutput.NeutralMode = NeutralModeValue.Brake;
-      ELEVATOR_CONFIG.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
+      ELEVATOR_CONFIG.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
 
-      ELEVATOR_CONFIG.Slot0.GravityType = GravityTypeValue.Elevator_Static;
+      // ELEVATOR_CONFIG.Slot0.GravityType = GravityTypeValue.Elevator_Static;
 
-      ELEVATOR_CONFIG.Slot0.kG = 0.3; // Volts to overcome gravity
-      ELEVATOR_CONFIG.Slot0.kS = 0.471; // Volts to overcome static friction
+      ELEVATOR_CONFIG.Slot0.kG = 0.0; // Volts to overcome gravity
+      ELEVATOR_CONFIG.Slot0.kS = 0.0; // Volts to overcome static friction
       // ELEVATOR_CONFIG.Slot0.kV = 0.0764; // Volts for a velocity target of 1 rps
       ELEVATOR_CONFIG.Slot0.kV = 0.001; // Volts for a velocity target of 1 rps
       ELEVATOR_CONFIG.Slot0.kA = 0; // Volts for an acceleration of 1 rps/
@@ -257,54 +257,21 @@ public final class Constants {
 
       ELEVATOR_CONFIG.MotionMagic.MotionMagicCruiseVelocity = 0;
       ELEVATOR_CONFIG.MotionMagic.MotionMagicAcceleration = 0;
-      ELEVATOR_CONFIG.MotionMagic.MotionMagicExpo_kV = 0.7;
+      ELEVATOR_CONFIG.MotionMagic.MotionMagicExpo_kV = 0;
       ELEVATOR_CONFIG.MotionMagic.MotionMagicExpo_kA = 0.065;
 
       ELEVATOR_CONFIG.CurrentLimits.SupplyCurrentLimitEnable = true;
-      ELEVATOR_CONFIG.CurrentLimits.SupplyCurrentLowerLimit = 30;
-      ELEVATOR_CONFIG.CurrentLimits.SupplyCurrentLimit = 60;
+      ELEVATOR_CONFIG.CurrentLimits.SupplyCurrentLowerLimit = 0;
+      ELEVATOR_CONFIG.CurrentLimits.SupplyCurrentLimit = 30;
       ELEVATOR_CONFIG.CurrentLimits.SupplyCurrentLowerTime = 1;
     }
 
-    public static TalonFXConfiguration ELEVATOR_CONFIG_RIGHT = new TalonFXConfiguration();
-    static {
-
-      ELEVATOR_CONFIG_RIGHT.MotorOutput.NeutralMode = NeutralModeValue.Brake;
-      ELEVATOR_CONFIG_RIGHT.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
-
-      ELEVATOR_CONFIG_RIGHT.Slot0.GravityType = GravityTypeValue.Elevator_Static;
-
-      ELEVATOR_CONFIG_RIGHT.Slot0.kG = 0.3; // Volts to overcome gravity
-      ELEVATOR_CONFIG_RIGHT.Slot0.kS = 0.471; // Volts to overcome static friction
-      // ELEVATOR_CONFIG.Slot0.kV = 0.0764; // Volts for a velocity target of 1 rps
-      ELEVATOR_CONFIG.Slot0.kV = 0.001; // Volts for a velocity target of 1 rps
-      ELEVATOR_CONFIG_RIGHT.Slot0.kA = 0; // Volts for an acceleration of 1 rps/
-      ELEVATOR_CONFIG_RIGHT.Slot0.kP = 0.85;
-      ELEVATOR_CONFIG_RIGHT.Slot0.kI = 0;
-      ELEVATOR_CONFIG_RIGHT.Slot0.kD = 0;
-      ELEVATOR_CONFIG_RIGHT.Slot0.StaticFeedforwardSign = StaticFeedforwardSignValue.UseClosedLoopSign;
-
-      // ELEVATOR_CONFIG.SoftwareLimitSwitch.ForwardSoftLimitEnable = true;
-      // ELEVATOR_CONFIG.SoftwareLimitSwitch.ForwardSoftLimitThreshold = ElevatorState.L4.position;
-      // ELEVATOR_CONFIG.SoftwareLimitSwitch.ReverseSoftLimitEnable = true;
-      // ELEVATOR_CONFIG.SoftwareLimitSwitch.ReverseSoftLimitThreshold = ElevatorState.CORAL.position;
-
-      ELEVATOR_CONFIG_RIGHT.MotionMagic.MotionMagicCruiseVelocity = 0;
-      ELEVATOR_CONFIG_RIGHT.MotionMagic.MotionMagicAcceleration = 0;
-      ELEVATOR_CONFIG_RIGHT.MotionMagic.MotionMagicExpo_kV = 0.7;
-      ELEVATOR_CONFIG_RIGHT.MotionMagic.MotionMagicExpo_kA = 0.065;
-
-      ELEVATOR_CONFIG_RIGHT.CurrentLimits.SupplyCurrentLimitEnable = true;
-      ELEVATOR_CONFIG_RIGHT.CurrentLimits.SupplyCurrentLowerLimit = 30;
-      ELEVATOR_CONFIG_RIGHT.CurrentLimits.SupplyCurrentLimit = 60;
-      ELEVATOR_CONFIG_RIGHT.CurrentLimits.SupplyCurrentLowerTime = 1;
-    }
 
     public static TalonFXConfiguration CLIMBER_CONFIG = new TalonFXConfiguration();
     static {
       
       CLIMBER_CONFIG.MotorOutput.NeutralMode = NeutralModeValue.Brake;
-      CLIMBER_CONFIG.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
+      CLIMBER_CONFIG.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
 
       CLIMBER_CONFIG.CurrentLimits.SupplyCurrentLimitEnable = true;
       CLIMBER_CONFIG.CurrentLimits.SupplyCurrentLowerLimit = 60;
@@ -320,7 +287,7 @@ public final class Constants {
     //States+
   
     public static enum ElevatorState {
-      CORAL(5), L1(10), L2(20), L3(40), L4(65);
+      CORAL(2.5), L1(13), L2(31), L3(51), L4(80);
       public final double position; 
       
       private ElevatorState(double position){

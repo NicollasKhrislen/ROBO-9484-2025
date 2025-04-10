@@ -11,6 +11,7 @@ import frc.robot.Constants.ElevatorState;
 import frc.robot.Constants.ModeElevator;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 
+import com.ctre.phoenix6.controls.Follower;
 import com.ctre.phoenix6.controls.MotionMagicExpoVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
 
@@ -28,9 +29,11 @@ public class ElevatorSystem extends SubsystemBase {
   public ElevatorSystem() {
 
     elevatorLeftMotor.getConfigurator().apply(Constants.ELEVATOR_CONFIG);
-    elevatorRightMotor.getConfigurator().apply(Constants.ELEVATOR_CONFIG_RIGHT);
+    elevatorRightMotor.getConfigurator().apply(Constants.ELEVATOR_CONFIG);
 
     motionRequest = new MotionMagicExpoVoltage(0);
+
+    elevatorRightMotor.setControl(new Follower(Constants.ElevatorConstants.elevatorLeftMotorID, true));
 
     zeroElevator();
   }
@@ -51,7 +54,7 @@ public class ElevatorSystem extends SubsystemBase {
 
         // Enviar dados para o SmartDashboard para monitoramento
         SmartDashboard.putNumber("EncoderElevator", elevatorLeftMotor.getPosition().getValueAsDouble());
-        SmartDashboard.putNumber("EncoderElevatorRIGHT", elevatorRightMotor.getPosition().getValueAsDouble());
+        // SmartDashboard.putNumber("EncoderElevatorRIGHT", elevatorRightMotor.getPosition().getValueAsDouble());
         // SmartDashboard.putNumber("EncoderElevatorRIGHT", elevatorRightMotor.getPosition().getValueAsDouble());
         SmartDashboard.putNumber("Posição Alvo", stateElevator.position);
 
@@ -61,19 +64,19 @@ public class ElevatorSystem extends SubsystemBase {
         // SmartDashboard.putNumber("Saída Final", totalOutput);
 
         // elevatorRightMotor.setControl(new Follower(3, true));
+
+        SmartDashboard.putNumber("Corrente Motor 1", elevatorLeftMotor.getStatorCurrent().getValueAsDouble());
+        SmartDashboard.putNumber("Corrente Motor 2", elevatorRightMotor.getStatorCurrent().getValueAsDouble());
   }
 
   public void moveElevatorManual(double speed){
     SmartDashboard.putNumber("Speed", speed);
     if(modeElevator.mode && getElevatorEncoderPosition() <= Constants.ElevatorState.CORAL.position && speed <= 0){
       elevatorLeftMotor.set(-speed * Constants.ElevatorConstants.ELEVATOR_MANUAL_SPEED);
-      elevatorRightMotor.set(-speed * Constants.ElevatorConstants.ELEVATOR_MANUAL_SPEED);
     } else if(modeElevator.mode && getElevatorEncoderPosition() >= Constants.ElevatorState.L4.position && speed > 0){
       elevatorLeftMotor.set(-speed * Constants.ElevatorConstants.ELEVATOR_MANUAL_SPEED);
-      elevatorRightMotor.set(-speed * Constants.ElevatorConstants.ELEVATOR_MANUAL_SPEED);
     } else if(modeElevator.mode && getElevatorEncoderPosition() > Constants.ElevatorState.CORAL.position && getElevatorEncoderPosition() < Constants.ElevatorState.L4.position){
       elevatorLeftMotor.set(-speed * Constants.ElevatorConstants.ELEVATOR_MANUAL_SPEED);
-      elevatorRightMotor.set(-speed * Constants.ElevatorConstants.ELEVATOR_MANUAL_SPEED);
     } else if(modeElevator.mode){
       stopElevator();
     }
@@ -81,12 +84,10 @@ public class ElevatorSystem extends SubsystemBase {
 
   public void setPosition() {
     elevatorLeftMotor.setControl(motionRequest.withPosition(stateElevator.position));
-    elevatorRightMotor.setControl(motionRequest.withPosition(stateElevator.position));
   }
 
   public void stopElevator(){
     elevatorLeftMotor.stopMotor();
-    elevatorRightMotor.stopMotor();
   }
 
   public boolean atDesiredPosition() {
@@ -94,10 +95,8 @@ public class ElevatorSystem extends SubsystemBase {
   }
 
   public boolean isAtSetPointWithTolerance(Double position) {
-    return (getElevatorEncoderPosition() > stateElevator.position - 0.15) &&
-        getElevatorEncoderPosition() < stateElevator.position + 0.15 && 
-        getElevatorEncoderPositionRight() > stateElevator.position - 0.15 &&
-         getElevatorEncoderPosition() < stateElevator.position + 0.15;
+    return (getElevatorEncoderPosition() > stateElevator.position - 0.35) &&
+        getElevatorEncoderPosition() < stateElevator.position + 0.35;
   }
 
   public double getElevatorEncoderPosition() {
@@ -110,13 +109,11 @@ public class ElevatorSystem extends SubsystemBase {
   }
 
   public void setElevatorEncoderPosition(double position) {
-    elevatorRightMotor.setPosition(position);
     elevatorLeftMotor.setPosition(position);
   }
 
   public void zeroElevator(){
     elevatorLeftMotor.setPosition(0);
-    elevatorRightMotor.setPosition(0);
   }
 
   public void SetCurrentStateElevator(ElevatorState state){

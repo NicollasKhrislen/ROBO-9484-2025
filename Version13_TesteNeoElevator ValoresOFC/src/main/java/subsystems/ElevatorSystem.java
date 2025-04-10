@@ -32,7 +32,7 @@ import com.revrobotics.spark.ClosedLoopSlot;
 
 public class ElevatorSystem extends SubsystemBase {
   public SparkMax elevatorLeftMotor = new SparkMax(Constants.ElevatorConstants.elevatorLeftMotorID, MotorType.kBrushless);
-  public SparkMax elevatorRightMotor = new SparkMax(20, MotorType.kBrushless);
+  public SparkMax elevatorRightMotor = new SparkMax(Constants.ElevatorConstants.elevatorRightMotorID, MotorType.kBrushless);
 
   public SparkClosedLoopController m_pidController = elevatorLeftMotor.getClosedLoopController();
 

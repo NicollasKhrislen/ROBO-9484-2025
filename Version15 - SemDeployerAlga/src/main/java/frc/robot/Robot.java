@@ -36,9 +36,9 @@ public class Robot extends TimedRobot {
     private DoubleLogEntry sensorLog;
     GetSensor sensor = new GetSensor();
 
-    PowerDistribution pdh = new PowerDistribution(0, ModuleType.kCTRE);
-    double correntecanal = pdh.getCurrent(1);
-    double correntecanal2 = pdh.getCurrent(2);
+    // PowerDistribution pdh = new PowerDistribution(19, ModuleType.kRev);
+    // double correntecanal = pdh.getCurrent(10);
+    // double correntecanal2 = pdh.getCurrent(11);
    
   /**
    * This function is run when the robot is first started up and should be used for any
@@ -90,8 +90,8 @@ public class Robot extends TimedRobot {
     LimelightHelpers.setPipelineIndex("limelight", selectedPipeline);
     LimelightHelpers.setPipelineIndex("limelight-direita", selectedPipeline);
     SmartDashboard.putNumber("Pipeline Atual", selectedPipeline);
-    SmartDashboard.putNumber("Corrente Motor 1", correntecanal);
-    SmartDashboard.putNumber("Corrente Motor 2", correntecanal2);
+    // SmartDashboard.putNumber("Corrente Motor 1", correntecanal);
+    // SmartDashboard.putNumber("Corrente Motor 2", correntecanal2);
 
     // SmartDashboard.putData("Camera", CameraServer.getServer());
 

@@ -18,7 +18,7 @@ public class moveElevatorCommand extends Command
 
     @Override
     public void initialize() {
-        
+       
     }
 
     @Override
@@ -35,6 +35,6 @@ public class moveElevatorCommand extends Command
     // Returns true when the command should end.
     @Override
     public boolean isFinished() {
-      return elevatorSubsystem.atDesiredPosition() || elevatorSubsystem.modeElevator == ModeElevator.MANUAL;
+      return elevatorSubsystem.modeElevator == ModeElevator.MANUAL;
     }
 }

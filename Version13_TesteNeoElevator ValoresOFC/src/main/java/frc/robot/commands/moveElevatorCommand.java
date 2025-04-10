@@ -59,6 +59,6 @@ public class moveElevatorCommand extends Command
     // Returns true when the command should end.
     @Override
     public boolean isFinished() {
-      return elevatorSubsystem.modeElevator == ModeElevator.MANUAL || elevatorSubsystem.atDesiredPosition();
+      return elevatorSubsystem.modeElevator == ModeElevator.MANUAL;
     }
 }

@@ -176,8 +176,8 @@ public final class Constants {
       public static final int[] Alltags = {1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22};
     }
     public static class ElevatorConstants {
-      public static int elevatorLeftMotorID = 12;
-      public static int elevatorRightMotorID = 9;
+      public static int elevatorLeftMotorID = 14;
+      public static int elevatorRightMotorID = 10;
   
       public static final double PID_TOLERANCE = 0.1;
       public static final double kP = 0.35;
@@ -192,7 +192,7 @@ public final class Constants {
       public static final double kA = 0;
   
       public static final double ELEVATOR_SPEED = 1.8;
-      public static final double ELEVATOR_MANUAL_SPEED = 0.25;
+      public static final double ELEVATOR_MANUAL_SPEED = 0.3;
     }
   
     public static class DeployerIntakeConstants {

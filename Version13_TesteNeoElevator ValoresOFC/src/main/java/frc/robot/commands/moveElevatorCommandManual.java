@@ -20,23 +20,25 @@ public class moveElevatorCommandManual extends Command
         this.joystick2 = joystick2;
         addRequirements(elevatorSubsystem);
     }
-
+    @Override
+    public void initialize(){
+        
+    }
+    
     @Override
     public void execute()
     {
         if(Math.abs(joystick2.getLeftY()) > 0.1){
-            elevatorSubsystem.moveElevatorManual(joystick2.getLeftY());
             CommandScheduler.getInstance().schedule(new SetMechanismState(ModeElevator.MANUAL));
-        } else{
-            elevatorSubsystem.elevatorLeftMotor.set(0);
-        }
+            elevatorSubsystem.moveElevatorManual(joystick2.getLeftY());
+        } 
         
     }
   
-    @Override
-    public boolean isFinished()
-    {
-        return finished;
-    }
+    // @Override
+    // public boolean isFinished()
+    // {
+    //     return finished;
+    // }
         
 }

@@ -28,7 +28,6 @@ public class moveElevatorCommandManual extends Command
     @Override
     public void execute()
     {
-        // elevatorSubsystem.elevatorRightMotor.setControl(new Follower(3, true));
 
         if(Math.abs(joystick2.getLeftY()) > 0.1){
             
