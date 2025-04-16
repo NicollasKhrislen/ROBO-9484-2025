@@ -344,7 +344,7 @@ public class SwerveSubsystem extends SubsystemBase {
     return AutoBuilder.pathfindToPose(
         pose,
         constraints,
-        edu.wpi.first.units.Units.MetersPerSecond.of(4) // Goal end velocity in meters/sec
+        edu.wpi.first.units.Units.MetersPerSecond.of(1) // Goal end velocity in meters/sec
                                      );
   }
 }
