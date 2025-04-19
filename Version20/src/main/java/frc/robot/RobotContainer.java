@@ -45,6 +45,7 @@ import frc.robot.subsystems.swervedrive.SwerveSubsystem;
 
 import java.io.File;
 
+import com.fasterxml.jackson.core.util.RequestPayload;
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.auto.NamedCommands;
 
@@ -59,7 +60,6 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.ParallelCommandGroup;
 import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
-import edu.wpi.first.wpilibj2.command.WaitCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 
 
@@ -222,13 +222,13 @@ public class RobotContainer {
     // joymanual.leftTrigger().whileTrue(new AlgaeShoot(algaeSystem));
 
     joymanual.rightTrigger().whileTrue(new AlgaeShoot(algaeSystem));
-    joymanual.leftTrigger().onTrue(new AlgaeGet(algaeSystem));
+    joymanual.leftTrigger().whileTrue(new AlgaeGet(algaeSystem));
     // joymanual.leftTrigger().onTrue(new Intake(deployerIntakeSystem));
 
     joymanual.button(5).onTrue(new SetMechanismState(ElevatorState.CORAL).andThen(new SetMechanismState(ModeElevator.AUTOMATIC).andThen(new moveElevatorCommand(elevatorSystem))));
-    joymanual.button(1).onTrue(new SetMechanismState(ElevatorState.ALGAE1).andThen(new SetMechanismState(ModeElevator.AUTOMATIC).andThen(new moveElevatorCommand(elevatorSystem).andThen(new AlgaeGet(algaeSystem)))));
-    joymanual.button(4).onTrue(new SetMechanismState(ElevatorState.ALGAE2).andThen(new SetMechanismState(ModeElevator.AUTOMATIC).andThen(new moveElevatorCommand(elevatorSystem).andThen(new AlgaeGet(algaeSystem)))));
-    joymanual.button(2).onTrue(new SetMechanismState(ElevatorState.NET).andThen(new SetMechanismState(ModeElevator.AUTOMATIC).andThen(new moveElevatorCommand(elevatorSystem))));
+    joymanual.button(1).onTrue(new ParallelCommandGroup(new AlgaeGet(algaeSystem),new SetMechanismState(ElevatorState.ALGAE1).andThen(new SetMechanismState(ModeElevator.AUTOMATIC).andThen(new moveElevatorCommand(elevatorSystem))))).onFalse(new AlgaeGet(algaeSystem));
+    joymanual.button(4).onTrue(new ParallelCommandGroup(new AlgaeGet(algaeSystem),new SetMechanismState(ElevatorState.ALGAE2).andThen(new SetMechanismState(ModeElevator.AUTOMATIC).andThen(new moveElevatorCommand(elevatorSystem))))).onFalse(new AlgaeGet(algaeSystem));
+    joymanual.button(2).onTrue(new ParallelCommandGroup(new AlgaeGet(algaeSystem),new SetMechanismState(ElevatorState.NET).andThen(new SetMechanismState(ModeElevator.AUTOMATIC).andThen(new moveElevatorCommand(elevatorSystem))))).onFalse(new AlgaeGet(algaeSystem));
 
     joymanual.povUp().onTrue(new SetMechanismState(PivoState.OPEN));
     joymanual.povDown().onTrue(new SetMechanismState(PivoState.CLOSED));
@@ -399,47 +399,59 @@ public class RobotContainer {
 
    return new SequentialCommandGroup(
 
-   new ParallelCommandGroup(
-    new AlinhamentoOdometria(swerve, isRedAlliance ? 9 : 22, buttonJoy, Constants.AlinhamentoOdometria.graus180, 1.0,0,true, false ),
-    new SetMechanismState(ElevatorState.L2).andThen(new SetMechanismState(ModeElevator.AUTOMATIC).andThen(new moveElevatorCommandAut(elevatorSystem)))
+  // new ParallelCommandGroup(
+       new AlinhamentoOdometria(swerve, isRedAlliance ? 9 : 22, buttonJoy, Constants.AlinhamentoOdometria.graus180, 1.4,0,true, false ),
+       //new SetMechanismState(ElevatorState.L2).andThen(new SetMechanismState(ModeElevator.AUTOMATIC).andThen(new moveElevatorCommandAut(elevatorSystem)))
+
+   //),
           
-              ),
+              
         //alinhar 
-        new ParallelCommandGroup(
+        
             
-            new SetMechanismState(ElevatorState.L4).andThen(new SetMechanismState(ModeElevator.AUTOMATIC).andThen(new moveElevatorCommandAut(elevatorSystem))),
-            new Alinhamento3dDireita(swerve, buttonJoy, isRedAlliance ? Constants.Tags.redTag9 : Constants.Tags.blueTag22, Timer.Autonomous)
-        ),
+            new SetMechanismState(ElevatorState.L2).andThen(new SetMechanismState(ModeElevator.AUTOMATIC).andThen(new moveElevatorCommandAut(elevatorSystem))),
+            new Alinhamento3dDireita(swerve, buttonJoy, isRedAlliance ? Constants.Tags.redTag9 : Constants.Tags.blueTag22, Timer.Autonomous),
+           
+        new SetMechanismState(ElevatorState.L4).andThen(new SetMechanismState(ModeElevator.AUTOMATIC).andThen(new moveElevatorCommandAut(elevatorSystem))),
+            
         //new AlinhamentoOdometria(swerve, isRedAlliance ? 9 : 22, buttonJoy, Constants.AlinhamentoOdometria.graus180, 1.0,0,true, false ),
      
     //   pontuar
       
       new Shoot(deployerIntakeSystem),
       //recolher
-      new ParallelCommandGroup(
+       
           new SetMechanismState(ElevatorState.CORAL).andThen(new SetMechanismState(ModeElevator.AUTOMATIC).andThen(new moveElevatorCommandAut(elevatorSystem))),
-          new AlinhamentoOdometria(swerve, isRedAlliance ? 2 : 12, buttonJoy, Constants.AlinhamentoOdometria.graus0, 0.46, 1.5, true, false)
-          
-              ),
+      new AlinhamentoOdometria(swerve, isRedAlliance ? 2 : 12, buttonJoy, Constants.AlinhamentoOdometria.graus0, 0.04, 2.3, true, false),
+      
+        new Intake(deployerIntakeSystem),
+        new ReShoot(deployerIntakeSystem),
+            
+    
 
-      new ParallelCommandGroup(
-          new AlinhamentoOdometria(swerve, isRedAlliance ?  8: 17, buttonJoy, Constants.AlinhamentoOdometria.graus180, 1.0, 0, false, true ),
-          new SequentialCommandGroup(
-              new Intake(deployerIntakeSystem),
-              new ReShoot(deployerIntakeSystem))
-              ),
               
-                new AlinhamentoOdometria(swerve, isRedAlliance ? 2 : 12, buttonJoy, Constants.AlinhamentoOdometria.graus0, 0.46, 1.5, true, false),
-              //    new Intake(deployerIntakeSystem),
-              //    new ReShoot(deployerIntakeSystem),       
-              
-              //    // alinhar
-              new ParallelCommandGroup(
-        new SetMechanismState(ElevatorState.L4).andThen(new SetMechanismState(ModeElevator.AUTOMATIC).andThen(new moveElevatorCommandAut(elevatorSystem))),
-        new Alinhamento3dDireita(swerve, buttonJoy, isRedAlliance ? Constants.Tags.redTag8 : Constants.Tags.blueTag17, Timer.Autonomous)
+        // new Intake(deployerIntakeSystem),
+        // new ReShoot(deployerIntakeSystem),
+
+    //   new ParallelCommandGroup(
+          new AlinhamentoOdometria(swerve, isRedAlliance ?  8: 17, buttonJoy, Constants.AlinhamentoOdometria.graus180, 1.35, 0, false, true ),
+         // new SetMechanismState(ElevatorState.L2).andThen(new SetMechanismState(ModeElevator.AUTOMATIC).andThen(new moveElevatorCommandAut(elevatorSystem)))
+        
+      
           
-              ),
-      //new SetMechanismState(ElevatorState.L4).andThen(new SetMechanismState(ModeElevator.AUTOMATIC).andThen(new moveElevatorCommandAut(elevatorSystem))),
+              
+        //    new Intake(deployerIntakeSystem),
+        //    new ReShoot(deployerIntakeSystem),       
+              
+        //    // alinhar
+        new ParallelCommandGroup(
+            new SetMechanismState(ElevatorState.L2).andThen(new SetMechanismState(ModeElevator.AUTOMATIC).andThen(new moveElevatorCommandAut(elevatorSystem))),
+            new Alinhamento3dEsquerda(swerve, buttonJoy, isRedAlliance ? Constants.Tags.redTag8 : Constants.Tags.blueTag17, Timer.Autonomous)
+            
+        ),
+        new SetMechanismState(ElevatorState.L4).andThen(new SetMechanismState(ModeElevator.AUTOMATIC).andThen(new moveElevatorCommandAut(elevatorSystem))),
+          
+              
     //   //pontuar
       
       
@@ -447,122 +459,157 @@ public class RobotContainer {
 
       
       new ParallelCommandGroup(
-        new SetMechanismState(ElevatorState.CORAL).andThen(new SetMechanismState(ModeElevator.AUTOMATIC).andThen(new moveElevatorCommandAut(elevatorSystem))),
-        new AlinhamentoOdometria(swerve, isRedAlliance ? 2 : 12, buttonJoy, Constants.AlinhamentoOdometria.graus0, 0.46, 1.5, true, false)
+
+          new SetMechanismState(ElevatorState.CORAL).andThen(new SetMechanismState(ModeElevator.AUTOMATIC).andThen(new moveElevatorCommandAut(elevatorSystem))),
+          new AlinhamentoOdometria(swerve, isRedAlliance ? 2 : 12, buttonJoy, Constants.AlinhamentoOdometria.graus0, 0.48, 1.4, true, false),
           
-              ),
-      //new SetMechanismState(ElevatorState.CORAL).andThen(new SetMechanismState(ModeElevator.AUTOMATIC).andThen(new moveElevatorCommandAut(elevatorSystem))),
-    //   new WaitCommand(0.4),
-      
-      new ParallelCommandGroup(
-          new AlinhamentoOdometria(swerve, isRedAlliance ?  8: 17, buttonJoy, Constants.AlinhamentoOdometria.graus180, 1.0, 0 , false, true),
+          new SequentialCommandGroup(
+              new Intake(deployerIntakeSystem),
+              new ReShoot(deployerIntakeSystem)
+            
+          )
+          ),
+              
+              
+        // new ParallelCommandGroup(
+
+            new AlinhamentoOdometria(swerve, isRedAlliance ?  8: 17, buttonJoy, Constants.AlinhamentoOdometria.graus180, 1.0, 0 , false, true),
+            //new SetMechanismState(ElevatorState.L2).andThen(new SetMechanismState(ModeElevator.AUTOMATIC).andThen(new moveElevatorCommandAut(elevatorSystem)))
+        // ),      
+                 
         
-        new SequentialCommandGroup(
-            new Intake(deployerIntakeSystem),
-            new ReShoot(deployerIntakeSystem))
-            ),
     //   new Intake(deployerIntakeSystem),
     //   new ReShoot(deployerIntakeSystem),
-    new ParallelCommandGroup(
-        new SetMechanismState(ElevatorState.L4).andThen(new SetMechanismState(ModeElevator.AUTOMATIC).andThen(new moveElevatorCommandAut(elevatorSystem))),
-        new Alinhamento3dDireita(swerve, buttonJoy, isRedAlliance ? Constants.Tags.redTag8 : Constants.Tags.blueTag17, Timer.Autonomous)
-          
-              ),
-     // new SetMechanismState(ElevatorState.L4).andThen(new SetMechanismState(ModeElevator.AUTOMATIC).andThen(new moveElevatorCommandAut(elevatorSystem))),
-       new Shoot(deployerIntakeSystem),
-       
-       new SetMechanismState(ElevatorState.CORAL).andThen(new SetMechanismState(ModeElevator.AUTOMATIC).andThen(new moveElevatorCommandAut(elevatorSystem)))
-      );
-  }
-  public Command Esquerda(){
-    boolean isRedAlliance = alianca; // true para vermelho, e false para azul
 
-   return new SequentialCommandGroup(
-    //alinhar 
     new ParallelCommandGroup(
         new SetMechanismState(ElevatorState.L2).andThen(new SetMechanismState(ModeElevator.AUTOMATIC).andThen(new moveElevatorCommandAut(elevatorSystem))),
-        new AlinhamentoOdometria(swerve, isRedAlliance ? 11 : 20, buttonJoy, Constants.AlinhamentoOdometria.graus180, 1.0,0,true, false)
+        new Alinhamento3dDireita(swerve, buttonJoy, isRedAlliance ? Constants.Tags.redTag8 : Constants.Tags.blueTag17, Timer.Autonomous)
+        
+    ),
+    new SetMechanismState(ElevatorState.L4).andThen(new SetMechanismState(ModeElevator.AUTOMATIC).andThen(new moveElevatorCommandAut(elevatorSystem))),
+          
+              
+     // new SetMechanismState(ElevatorState.L4).andThen(new SetMechanismState(ModeElevator.AUTOMATIC).andThen(new moveElevatorCommandAut(elevatorSystem))),
+       new Shoot(deployerIntakeSystem)
+       
+      // new SetMechanismState(ElevatorState.CORAL).andThen(new SetMechanismState(ModeElevator.AUTOMATIC).andThen(new moveElevatorCommandAut(elevatorSystem)))
+      );
+  }
+
+
+  public Command Esquerda(){
+    boolean isRedAlliance = alianca; // true para vermelho, e false para azul
+//Alinhar telemetria com L2
+   return new SequentialCommandGroup(
+    
+    //new ParallelCommandGroup(
+        new AlinhamentoOdometria(swerve, isRedAlliance ? 11 : 20, buttonJoy, Constants.AlinhamentoOdometria.graus180, 1.4,0,true, false),
+        //new SetMechanismState(ElevatorState.L2).andThen(new SetMechanismState(ModeElevator.AUTOMATIC).andThen(new moveElevatorCommandAut(elevatorSystem)))
+
+    //),
         
             
-            ),
+            
 
+            
+
+    
+            //Alinhar Odometria com L4
+            
             new ParallelCommandGroup(
                 
-                new SetMechanismState(ElevatorState.L4).andThen(new SetMechanismState(ModeElevator.AUTOMATIC).andThen(new moveElevatorCommandAut(elevatorSystem))),
+                new SetMechanismState(ElevatorState.L2).andThen(new SetMechanismState(ModeElevator.AUTOMATIC).andThen(new moveElevatorCommandAut(elevatorSystem))),
                 new Alinhamento3dEsquerda(swerve, buttonJoy, isRedAlliance ? Constants.Tags.redTag11 : Constants.Tags.blueTag20, Timer.Autonomous)
-            ),
+                ),    
+                    new SetMechanismState(ElevatorState.L4).andThen(new SetMechanismState(ModeElevator.AUTOMATIC).andThen(new moveElevatorCommandAut(elevatorSystem))),
+           
             
             
             // pontuar
-            
             new Shoot(deployerIntakeSystem),
-            //recolher
-            //new SetMechanismState(ElevatorState.CORAL).andThen(new SetMechanismState(ModeElevator.AUTOMATIC)),
-            new ParallelCommandGroup(
+
+
+            //recolher o elevador e ir para a Coral Station
+           
                 new SetMechanismState(ElevatorState.CORAL).andThen(new SetMechanismState(ModeElevator.AUTOMATIC).andThen(new moveElevatorCommandAut(elevatorSystem))),
-                new AlinhamentoOdometria(swerve, isRedAlliance ? 1 : 13, buttonJoy, Constants.AlinhamentoOdometria.graus0, 0.55, 1.5, true, false),
-                new SequentialCommandGroup(
-                    new Intake(deployerIntakeSystem),
-                    new ReShoot(deployerIntakeSystem))
-                    ),
+                new AlinhamentoOdometria(swerve, isRedAlliance ? 1 : 13, buttonJoy, Constants.AlinhamentoOdometria.graus0, 0.025, 2.3, true, false),
+           
+                new Intake(deployerIntakeSystem),
+                new ReShoot(deployerIntakeSystem),
+                
+            
+             
+                
                     
-                    //   new Intake(deployerIntakeSystem),
-                    //   new ReShoot(deployerIntakeSystem),
+
+
+        //Pegar o coral
+                    
+            //Ir parea o reef telemetria
+            new AlinhamentoOdometria(swerve, isRedAlliance ?  6: 19, buttonJoy, Constants.AlinhamentoOdometria.graus180, 1.35, 0, false, true),
+                       
                     
                     
-                    
-                    
-                    // alinhar
-                    new AlinhamentoOdometria(swerve, isRedAlliance ?  6: 19, buttonJoy, Constants.AlinhamentoOdometria.graus180, 1.0, 0, false, true),
-                    
-                    //new SetMechanismState(ElevatorState.L3).andThen(new SetMechanismState(ModeElevator.AUTOMATIC)),
-                    //new SetMechanismState(ElevatorState.L4).andThen(new SetMechanismState(ModeElevator.AUTOMATIC)),
-                    new ParallelCommandGroup(
-            new SetMechanismState(ElevatorState.L4).andThen(new SetMechanismState(ModeElevator.AUTOMATIC).andThen(new moveElevatorCommandAut(elevatorSystem))),
-            new Alinhamento3dEsquerda(swerve, buttonJoy, isRedAlliance ? Constants.Tags.redTag6 : Constants.Tags.blueTag19, Timer.Autonomous)
+            // alinhar Odemtria com L4
+            new ParallelCommandGroup(
+                new SetMechanismState(ElevatorState.L2).andThen(new SetMechanismState(ModeElevator.AUTOMATIC).andThen(new moveElevatorCommandAut(elevatorSystem)),
+                new Alinhamento3dEsquerda(swerve, buttonJoy, isRedAlliance ? Constants.Tags.redTag6 : Constants.Tags.blueTag19, Timer.Autonomous))
+                
+                ),
+                new SetMechanismState(ElevatorState.L4).andThen(new SetMechanismState(ModeElevator.AUTOMATIC).andThen(new moveElevatorCommandAut(elevatorSystem))),
           
-              ),
-              //pontuar
               
+
+              //pontuar             
               new Shoot(deployerIntakeSystem),
-              
-              new ParallelCommandGroup(
-      new SetMechanismState(ElevatorState.CORAL).andThen(new SetMechanismState(ModeElevator.AUTOMATIC).andThen(new moveElevatorCommandAut(elevatorSystem))),
-      new AlinhamentoOdometria(swerve, isRedAlliance ? 1 : 13, buttonJoy, Constants.AlinhamentoOdometria.graus0, 0.55, 1.5, true, false),
-      new SequentialCommandGroup(
-    new Intake(deployerIntakeSystem),
-      new ReShoot(deployerIntakeSystem)
-      )
 
-     ),
-     new AlinhamentoOdometria(swerve, isRedAlliance ?  6: 19, buttonJoy, Constants.AlinhamentoOdometria.graus180, 1.0, 0, false, true),
-     new ParallelCommandGroup(
-        new SetMechanismState(ElevatorState.L4).andThen(new SetMechanismState(ModeElevator.AUTOMATIC).andThen(new moveElevatorCommandAut(elevatorSystem))),
-        new Alinhamento3dDireita(swerve, buttonJoy, isRedAlliance ? Constants.Tags.redTag6 : Constants.Tags.blueTag19, Timer.Autonomous)
-       
-  
-       ),
-  
-  //new SetMechanismState(ElevatorState.L3).andThen(new SetMechanismState(ModeElevator.AUTOMATIC)),
-  //new SetMechanismState(ElevatorState.L4).andThen(new SetMechanismState(ModeElevator.AUTOMATIC)),
-  //pontuar
-  
-  new Shoot(deployerIntakeSystem)
-  
-  
-  
 
-  );
-  }
-  public Command Meio(){
-    boolean isRedAlliance = alianca; // true para vermelho, e false para azul
+              // Ir para a Coral Station descendo pro Coral
+        new ParallelCommandGroup(
+            new SetMechanismState(ElevatorState.CORAL).andThen(new SetMechanismState(ModeElevator.AUTOMATIC).andThen(new moveElevatorCommandAut(elevatorSystem))),
+            new AlinhamentoOdometria(swerve, isRedAlliance ? 1 : 13, buttonJoy, Constants.AlinhamentoOdometria.graus0, 0.025, 2.3, true, false),
+        new SequentialCommandGroup(
+            new Intake(deployerIntakeSystem),
+            new ReShoot(deployerIntakeSystem)
 
-    return new SequentialCommandGroup(
-        //alinhar 
+        )    
+        ),
+   
+
+    
+     //Pegar o Coral
+
+
+    // Ir para o reef
+         new AlinhamentoOdometria(swerve, isRedAlliance ?  6: 19, buttonJoy, Constants.AlinhamentoOdometria.graus180, 1.0, 0, false, true),
+
+
+      // Alinhar Odometria Com l4   
+     
+      new Alinhamento3dDireita(swerve, buttonJoy, isRedAlliance ? Constants.Tags.redTag6 : Constants.Tags.blueTag19, Timer.Autonomous),
+      new SetMechanismState(ElevatorState.L4).andThen(new SetMechanismState(ModeElevator.AUTOMATIC).andThen(new moveElevatorCommandAut(elevatorSystem))),
         
-      //new SetMechanismState(ElevatorState.L4).andThen(new SetMechanismState(ModeElevator.AUTOMATIC)),
-      new AlinhamentoOdometria(swerve, isRedAlliance ? 10 : 21, buttonJoy, Constants.AlinhamentoOdometria.graus180, 1.0, 0, true, false),
-      //new Alinhamento3dEsquerda(swerve, buttonJoy, isRedAlliance ? Constants.Tags.redTag10 : Constants.Tags.blueTag21, Timer.Autonomous),
+        
+    
+        
+        //pontuar
+        new Shoot(deployerIntakeSystem)
+   );
+        
+        
+        
+        
+   
+    }
+    public Command Meio(){
+        boolean isRedAlliance = alianca; // true para vermelho, e false para azul
+        
+        return new SequentialCommandGroup(
+            //alinhar 
+            
+            new AlinhamentoOdometria(swerve, isRedAlliance ? 10 : 21, buttonJoy, Constants.AlinhamentoOdometria.graus180, 1.1, 0, true, false),
+            new Alinhamento3dEsquerda(swerve, buttonJoy, isRedAlliance ? Constants.Tags.redTag10 : Constants.Tags.blueTag21, Timer.Autonomous),
+            new SetMechanismState(ElevatorState.L4).andThen(new SetMechanismState(ModeElevator.AUTOMATIC).andThen(new moveElevatorCommandAut(elevatorSystem))),
       // pontuar
       new Shoot(deployerIntakeSystem)
       //recolher

@@ -26,7 +26,7 @@ public class AlgaeSystem extends SubsystemBase {
       .inverted(false)
       .idleMode(IdleMode.kBrake);
 
-    configSparkMotor.smartCurrentLimit(20);
+    configSparkMotor.smartCurrentLimit(50);
 
     algaeMotor.configure(configSparkMotor, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
   }

@@ -6,14 +6,17 @@ package frc.robot.commands.Reef;
 
 
 import edu.wpi.first.wpilibj.Timer;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+
 import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.controller.SimpleMotorFeedforward;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import frc.robot.Constants;
+import frc.robot.Constants.ElevatorState;
+import frc.robot.Constants.ModeElevator;
 import frc.robot.LimelightHelpers;
+import frc.robot.commands.Manipulator.SetMechanismState;
 import frc.robot.subsystems.swervedrive.SwerveSubsystem;
 import swervelib.SwerveDrive;
 
@@ -56,14 +59,6 @@ public class Alinhamento3dDireita
   @Override
   public void initialize() {
     //new SetMechanismState(ElevatorState.L2).andThen(new SetMechanismState(ModeElevator.AUTOMATIC));
-    
-    System.out.println("iniciando");
-    System.out.println("iniciando");
-    System.out.println("iniciando");
-    System.out.println("iniciando");
-    System.out.println("iniciando");
-    System.out.println("iniciando");
-    System.out.println("iniciando");
 
     finalizar = false;
     //LimelightHelpers.SetFiducialIDFiltersOverride("limelight-direita", validIDs);
@@ -74,32 +69,11 @@ public class Alinhamento3dDireita
   
   @Override
   public void execute() {
-    System.out.println("Alinhando");
-    System.out.println("Alinhando");
-    System.out.println("Alinhando");
-    System.out.println("Alinhando");
-    System.out.println("Alinhando");
-    System.out.println("Alinhando");
-    System.out.println("Alinhando");
-    System.out.println("Alinhando");
-    System.out.println("Alinhando");
-    System.out.println("Alinhando");
-    System.out.println("Alinhando");
-    System.out.println("Alinhando");
-    System.out.println("Alinhando");
-    System.out.println("Alinhando");
-    System.out.println("Alinhando");
-    System.out.println("Alinhando");
-    System.out.println("Alinhando");
-    System.out.println("Alinhando");
-    System.out.println("Alinhando");
-    System.out.println("Alinhando");
-    System.out.println("Alinhando");
-    System.out.println("Alinhamento 3D Direita");
-    System.out.println(cronometro.get());
-    SmartDashboard.getNumber("Timer", cronometro.get());
     
-    
+    System.out.println("AlinhamentoDireita");
+    System.out.println("AlinhamentoDireita");
+    System.out.println("AlinhamentoDireita");
+    System.out.println("AlinhamentoDireita");
     LimelightHelpers.SetFiducialIDFiltersOverride("limelight-direita", validIDs);
       finalizarCronometro = cronometro.get() > timer;
       
@@ -116,11 +90,11 @@ public class Alinhamento3dDireita
       if(!tv && Math.abs(controlee.getRawAxis(1)) > 0){
         finalizar = true;
       }
-      
-      swerveSubsystem.visao = false;
-      
-      if (pose != null) {
-        double roll = normalizeAngle(pose[5]);
+    
+        swerveSubsystem.visao = false;
+        
+        if (pose != null) {
+            double roll = normalizeAngle(pose[5]);
     
             // Alinhar o eixo X primeiro
             outputY = pidX.calculate(tx, Constants.alinhamento.setPointYDireita);
@@ -130,16 +104,16 @@ public class Alinhamento3dDireita
             
             // Alinhar o eixo Y por último
             outputX = pidY.calculate(ty, Constants.alinhamento.setPointXDireita);
-            
+    
             LimelightHelpers.getTargetPose_RobotSpace("limelight-direita");
             System.out.println("Roll: " + roll);
     
             if (!tv) {
-              swerveSubsystem.drive(new Translation2d(0, 0), 0, false);
+                swerveSubsystem.drive(new Translation2d(0, 0), 0, false);
             } else {
                 swerveSubsystem.drive(new Translation2d(-outputX, -outputY), -outputRotacao, false);
             }
-          } else {
+        } else {
             swerveSubsystem.drive(new Translation2d(0, 0), 0, false);
         }
     }
@@ -152,38 +126,24 @@ public class Alinhamento3dDireita
     swerveSubsystem.visao = false;
     finalizar = false;
     LimelightHelpers.SetFiducialIDFiltersOverride("limelight-direita", Constants.Tags.allTags);
-    System.out.println("finalizado");
-    System.out.println("finalizado");
-    System.out.println("finalizado");
-    System.out.println("finalizado");
-    System.out.println("finalizado");
-    System.out.println("finalizado");
-    System.out.println("finalizado");
   }
-  
+
   //condição para finalizar
   @Override
   public boolean isFinished() {
-    double tx = LimelightHelpers.getTX("limelight-direita");
+     double tx = LimelightHelpers.getTX("limelight-direita");
      double ty = LimelightHelpers.getTY("limelight-direita");
      double[] pose = LimelightHelpers.getTargetPose_RobotSpace("limelight-direita"); 
      double yaw = pose[5];
-     
-     System.out.println("finalizado");
-     System.out.println("finalizado");
-     System.out.println("finalizado");
-     System.out.println("finalizado");
-     System.out.println("finalizado");
-     System.out.println("finalizado");
-     
+
      boolean alinhadoX = Math.abs(tx - Constants.alinhamento.setPointYDireita) < 1.0;   
      boolean alinhadoY = Math.abs(ty - Constants.alinhamento.setPointXDireita) < 2;   
      boolean alinhadoRot = Math.abs(yaw - Constants.alinhamento.setPointRotationLD) < 2.0; 
-     
-     return (LimelightHelpers.getTV("limelight-direita") && alinhadoX && alinhadoY && alinhadoRot)|| finalizar || finalizarCronometro;
+
+     return LimelightHelpers.getTV("limelight-direita") && alinhadoX && alinhadoY && alinhadoRot || finalizar || finalizarCronometro;
     }    
   
-    //normaliza o angulo uma vez que ele lê negativo ao inves do 360 completo.
+  //normaliza o angulo uma vez que ele lê negativo ao inves do 360 completo.
   private double normalizeAngle(double angle) {
     while (angle > 180) angle -= 360;
     while (angle < -180) angle += 360;

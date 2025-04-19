@@ -112,7 +112,7 @@ public class AlinhamentoOdometria extends Command {
       Pose2d currentPose = swerveSubsystem.getPose(); // Obtém a posição atual do robô.
       double distance = currentPose.getTranslation().getDistance(targetPose.getTranslation());
   
-      return distance < 0.3 || finalizar; 
+      return distance < 0.35 || finalizar; 
     }
 
     //pega a posição do AprilTag.

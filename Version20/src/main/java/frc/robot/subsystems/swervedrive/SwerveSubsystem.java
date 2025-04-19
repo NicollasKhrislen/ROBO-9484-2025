@@ -337,14 +337,14 @@ public class SwerveSubsystem extends SubsystemBase {
   {
 // Create the constraints to use while pathfinding
     PathConstraints constraints = new PathConstraints( 
-        swerveDrive.getMaximumChassisVelocity() , 10,
+        swerveDrive.getMaximumChassisVelocity() * 1.2, 4.1,
         swerveDrive.getMaximumChassisAngularVelocity(), Units.degreesToRadians(500));
 
 // Since AutoBuilder is configured, we can use it to build pathfinding commands
     return AutoBuilder.pathfindToPose(
         pose,
         constraints,
-        edu.wpi.first.units.Units.MetersPerSecond.of(1) // Goal end velocity in meters/sec
+        edu.wpi.first.units.Units.MetersPerSecond.of(0.2) // Goal end velocity in meters/sec
                                      );
   }
 }

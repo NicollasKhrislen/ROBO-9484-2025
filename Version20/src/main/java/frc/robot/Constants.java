@@ -68,15 +68,15 @@ public final class Constants {
       // constante para diminuir o input do joystick (x).
       public static final double multiplicadorTranslacionalX = 0.5;
       // constante para diminuir o input do joystick para que o robo nao gire tanto.
-      public static final double TURN_CONSTANT = 0.75;
+      public static final double TURN_CONSTANT = 0.3;
       //constante para ajustar a aceleração do robo
-      public static final double dt = 0.03;
+      public static final double dt = 0.018;
       //constante para ajustar a rotação, sado juntamente com o turn_constant
       public static final double constantRotation = 4;
       //usada para quando há um desviao de angulo.
       public static final boolean usarCorrecaoDesvioVelocidadeAngular = true;
       //coeficiente de correção de angulo.
-      public static final double coeficienteCorrecaoAngVel = 0.2;
+      public static final double coeficienteCorrecaoAngVel = 0.15;
       //correção através do pigeon.
       public static final boolean headingCorrection = false;
       //ajuda na precisão dos angulos caso não esteja totalmente preciso.
@@ -203,9 +203,9 @@ public final class Constants {
       public static int deployerLeftMotorID = 15;
       public static int deployerRightMotorID = 16;
   
-      public static int deployerSensor1 = 1;
-      public static int deployerSensor2 = 2;
-      public static int funnelSensor = 3;
+      public static int deployerSensor1 = 0;
+      public static int deployerSensor2 = 3;
+      public static int funnelSensor = 4;
   
       public static double intakeSpeed = 0.2;
     }
@@ -262,7 +262,7 @@ public final class Constants {
       ELEVATOR_CONFIG.MotionMagic.MotionMagicExpo_kA = 0.015;
 
       ELEVATOR_CONFIG.CurrentLimits.SupplyCurrentLimitEnable = true;
-      ELEVATOR_CONFIG.CurrentLimits.SupplyCurrentLowerLimit = 10;
+      ELEVATOR_CONFIG.CurrentLimits.SupplyCurrentLowerLimit = 0;
       ELEVATOR_CONFIG.CurrentLimits.SupplyCurrentLimit = 60;
       ELEVATOR_CONFIG.CurrentLimits.SupplyCurrentLowerTime = 1;
     }
@@ -288,7 +288,7 @@ public final class Constants {
     //States+
   
     public static enum ElevatorState {
-      CORAL(1.32), L1(13), L2(31), L3(51), L4(80), ALGAE1(41), ALGAE2(65), NET(80);
+      CORAL(1.32), L1(18), L2(32), L3(54), L4(86.5625), ALGAE1(20), ALGAE2(41), NET(86.5625);
       public final double position; 
       
       private ElevatorState(double position){
@@ -318,7 +318,7 @@ public final class Constants {
     }
   
     public static enum DeployerState {
-      RESHOOTING(-0.21), STOPPED(0), SHOOTING(0.25);
+      RESHOOTING(-0.21), STOPPED(0), SHOOTING(0.22);
       public final double speed; 
       
       private DeployerState(double speed){
@@ -327,7 +327,7 @@ public final class Constants {
     }
   
     public static enum PivoState {
-      CLOSED(0.95), OPEN(6);
+      CLOSED(0.962), OPEN(6);
       public final double position;
       
       private PivoState(double position){
@@ -336,7 +336,7 @@ public final class Constants {
     }
   
     public static enum ClimberState {
-      CLOSING(-0.5), STOPPED(0), OPENING(0.5);
+      CLOSING(-0.7), STOPPED(0), OPENING(0.7);
       public final double speed;
       
       private ClimberState(double speed){
@@ -355,7 +355,7 @@ public final class Constants {
 
     public static class Timer {
       public static final double teleOp = 3;
-      public static final double Autonomous = 1;
+      public static final double Autonomous = 2.2;
     }
   }
   

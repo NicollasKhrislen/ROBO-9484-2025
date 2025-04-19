@@ -77,9 +77,9 @@ public class Robot extends TimedRobot {
     // SmartDashboard.putBoolean("Sensor1", sensorValue);
     // SmartDashboard.putBoolean("Sensor2", sensorValue2);
 
-      DriverStation.reportWarning("sensor1 " + sensorValue, false); // Mostra no dashboard
-      DriverStation.reportWarning("sensor2" + sensorValue2, false); // Mostra no dashboard
-      DriverStation.reportWarning("elevator" + elevator, false); // Mostra no dashboard
+      // DriverStation.reportWarning("sensor1 " + sensorValue, false); // Mostra no dashboard
+      // DriverStation.reportWarning("sensor2" + sensorValue2, false); // Mostra no dashboard
+      // DriverStation.reportWarning("elevator" + elevator, false); // Mostra no dashboard
     int selectedPipeline = m_robotContainer.getSelectedPipeline();
     LimelightHelpers.setPipelineIndex("limelight", selectedPipeline);
     LimelightHelpers.setPipelineIndex("limelight-direita", selectedPipeline);
@@ -148,7 +148,7 @@ if (autoMode.equalsIgnoreCase("autodireita")){
     LimelightHelpers.SetFiducialIDFiltersOverride("limelight-direita", Tags.allTags);
     LimelightHelpers.SetFiducialIDFiltersOverride("limelight", Tags.allTags);
     
-    m_robotContainer.swerve.visao = Constants.AlinhamentoOdometria.visaoTrue;
+    m_robotContainer.swerve.visao = Constants.AlinhamentoOdometria.visaoFalse;
     if (m_autonomousCommand != null) {
       m_autonomousCommand.cancel();
     }

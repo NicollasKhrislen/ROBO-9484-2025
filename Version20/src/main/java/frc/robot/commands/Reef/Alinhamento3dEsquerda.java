@@ -9,11 +9,13 @@ import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.controller.SimpleMotorFeedforward;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.wpilibj.Timer;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import frc.robot.Constants;
+import frc.robot.Constants.ElevatorState;
+import frc.robot.Constants.ModeElevator;
 import frc.robot.LimelightHelpers;
+import frc.robot.commands.Manipulator.SetMechanismState;
 import frc.robot.subsystems.swervedrive.SwerveSubsystem;
 import swervelib.SwerveDrive;
 
@@ -67,10 +69,11 @@ public class Alinhamento3dEsquerda extends Command {
     
     @Override
     public void execute() {
-      System.out.println("Alinhamento 3D Esquerda");
-      System.out.println(cronometro);
-      SmartDashboard.getNumber("Timer", cronometro.get());
-      LimelightHelpers.SetFiducialIDFiltersOverride("limelight", validIDs);
+      System.out.println("Alinhamento  ESQUERDA");
+      System.out.println("Alinhamento  ESQUERDA");
+      System.out.println("Alinhamento  ESQUERDA");
+      System.out.println("Alinhamento  ESQUERDA");
+      LimelightHelpers.SetFiducialIDFiltersOverride("limelight-direita", validIDs);
        finalizarCronometro = cronometro.get() > timer;
         if(xbox.button(3).getAsBoolean()){
             finalizar = true;
@@ -135,7 +138,7 @@ public class Alinhamento3dEsquerda extends Command {
      boolean alinhadoY = Math.abs(ty - Constants.alinhamento.setPointXEsquerda) < 2;   
      boolean alinhadoRot = Math.abs(yaw - Constants.alinhamento.setPointRotationLE) < 2.0; 
 
-     return (LimelightHelpers.getTV("limelight") && alinhadoX && alinhadoY && alinhadoRot) || finalizar || finalizarCronometro;
+     return LimelightHelpers.getTV("limelight") && alinhadoX && alinhadoY && alinhadoRot || finalizar || finalizarCronometro;
     }    
   
   //normaliza o angulo uma vez que ele lê negativo ao inves do 360 completo.
